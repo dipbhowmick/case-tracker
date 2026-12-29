@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CaseTracker — API Console</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #4ade80; --err: #f87171; --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  header code { color: var(--accent); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 32px 64px; display: grid; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .method { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: .5px; }
+  .method.post { background: #0ea5e933; color: var(--accent); border: 1px solid #0ea5e966; }
+  .method.get  { background: #22c55e33; color: var(--ok);   border: 1px solid #22c55e66; }
+  .path { font-family: ui-monospace, Consolas, monospace; color: var(--accent); font-size: 14px; font-weight: 400; }
+  .desc { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+  textarea {
+    width: 100%; min-height: 64px; background: #0b1220; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px; resize: vertical;
+  }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .refresh { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .refresh input { accent-color: var(--accent); cursor: pointer; }
+  button {
+    background: var(--accent); color: #082f49; border: 0; border-radius: 8px;
+    padding: 8px 18px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .status { font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+  .status.ok  { color: var(--ok); }
+  .status.err { color: var(--err); }
+  pre {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 12.5px; overflow: auto; max-height: 420px;
+    white-space: pre-wrap; word-break: break-word; margin: 12px 0 0;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CaseTracker — API Console</h1>
+  <p>Local proxy for e-jagriti.gov.in case &amp; commission APIs · served by <code>wrangler pages dev</code> · see <code>API.md</code> for full docs</p>
+</header>
+<main id="endpoints"></main>
+<script>
+const EXAMPLE_CASE = "DC/AB1/303/CC/441/2023";
+
+const ENDPOINTS = [
+  {
+    name: "Case Status",
+    method: "POST",
+    path: "/api/case/status",
+    desc: "Current status of a case (upstream: getCaseStatus).",
+    body: { caseNumber: EXAMPLE_CASE },
+  },
+  {
+    name: "Case History",
+    method: "POST",
+    path: "/api/case/history",
+    desc: "Case history for the history dashboard (upstream: getCaseDetailForHistoryDashBoard).",
+    body: { caseNumber: EXAMPLE_CASE },
+  },
+  {
+    name: "Case Details",
+    method: "POST",
+    path: "/api/case/details",
+    desc: "Full case details report (upstream: report/case-details).",
+    body: { caseOrReferenceNumber: EXAMPLE_CASE },
+  },
+  {
+    name: "All Commissions",
+    method: "GET",
+    path: "/api/commission/all",
+    desc: "Master list of all consumer commissions (upstream: getAllCommission). No request body.",
+    body: null,
+  },
+  {
+    name: "Commission Details",
+    method: "POST",
+    path: "/api/commission/details",
+    desc: "Commission details for a state (upstream: getCommissionDetailsByStateId).",
+    body: { stateId: "27" },
+  },
+];
+
+const main = document.getElementById("endpoints");
+
+for (const endpoint of ENDPOINTS) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `
+    <h2>
+      <span class="method ${endpoint.method.toLowerCase()}">${endpoint.method}</span>
+      ${endpoint.name}
+      <span class="path">${endpoint.path}</span>
+    </h2>
+    <p class="desc">${endpoint.desc}</p>
+    ${endpoint.body ? `<textarea data-body spellcheck="false">${JSON.stringify(endpoint.body, null, 2)}</textarea>` : ""}
+    <div class="row">
+      <button>Send</button>
+      <label class="refresh" title="Bypass the server-side cache and force a fresh upstream fetch (?refresh=true)">
+        <input type="checkbox" data-refresh /> Force refresh
+      </label>
+      <span class="status"></span>
+    </div>
+    <pre class="hidden" data-out></pre>
+  `;
+  main.appendChild(card);
+
+  const btn = card.querySelector("button");
+  const statusEl = card.querySelector(".status");
+  const outEl = card.querySelector("[data-out]");
+  const bodyEl = card.querySelector("[data-body]");
+  const refreshEl = card.querySelector("[data-refresh]");
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    statusEl.textContent = "Requesting…";
+    statusEl.className = "status";
+    outEl.classList.add("hidden");
+
+    const started = performance.now();
+    try {
+      const options = { method: endpoint.method, headers: {} };
+      if (endpoint.body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = bodyEl.value;
+      }
+      const url = refreshEl.checked ? `${endpoint.path}?refresh=true` : endpoint.path;
+      const res = await fetch(url, options);
+      const text = await res.text();
+      const ms = Math.round(performance.now() - started);
+
+      statusEl.textContent = `HTTP ${res.status} · ${ms} ms`;
+      statusEl.className = "status " + (res.ok ? "ok" : "err");
+
+      let pretty = text;
+      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* keep raw */ }
+      outEl.textContent = pretty;
+      outEl.classList.remove("hidden");
+    } catch (err) {
+      statusEl.textContent = "Request failed";
+      statusEl.className = "status err";
+      outEl.textContent = String(err);
+      outEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>

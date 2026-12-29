@@ -1,0 +1,38 @@
+{
+  "name": "casetracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CaseTracker — Cloudflare Pages Functions proxying e-jagriti.gov.in case & commission APIs, plus the React PWA frontend",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "web": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler pages deploy public"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^6.30.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-pwa": "^0.21.0",
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "core-js@3.52.0": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
+  }
+}

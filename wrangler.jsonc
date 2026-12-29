@@ -1,0 +1,17 @@
+{
+  // Cloudflare Pages project configuration.
+  // Local dev:  npm run dev   (wrangler pages dev -> http://127.0.0.1:8788)
+  // Deploy:     npm run deploy (NOT run yet — pending confirmation)
+  "name": "casetracker",
+  "compatibility_date": "2026-12-27",
+  "pages_build_output_dir": "public",
+  "d1_databases": [
+    {
+      // Local simulation only (database_id is a placeholder). When deploying,
+      // create the real database first: wrangler d1 create casetracker-db
+      "binding": "DB",
+      "database_name": "casetracker-db",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}
