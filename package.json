@@ -1,5 +1,5 @@
 {
-  "name": "casetracker",
+  "name": "case-tracker",
   "version": "1.0.0",
   "private": true,
   "description": "CaseTracker — Cloudflare Pages Functions proxying e-jagriti.gov.in case & commission APIs, plus the React PWA frontend",

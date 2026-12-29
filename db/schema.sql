@@ -1,6 +1,6 @@
 -- CaseTracker — D1 schema
 -- Apply locally with:
---   npx wrangler d1 execute casetracker-db --local --file=db/schema.sql
+--   npx wrangler d1 execute case-tracker-db --local --file=db/schema.sql
 
 -- Generic cache of upstream e-jagriti responses.
 -- cache_key format: '<endpoint>' or '<endpoint>:<identifier>'

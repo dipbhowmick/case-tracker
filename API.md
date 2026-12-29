@@ -37,7 +37,7 @@ Start the local server:
 
 ```bash
 npm install
-npx wrangler d1 execute casetracker-db --local --file=db/schema.sql   # one-time: create the cache table
+npx wrangler d1 execute case-tracker-db --local --file=db/schema.sql   # one-time: create the cache table
 npm run dev        # wrangler pages dev -> http://127.0.0.1:8788
 ```
 
@@ -562,7 +562,7 @@ CREATE INDEX IF NOT EXISTS idx_cache_expiry ON api_cache(expires_at);
 **Inspect the local cache**
 
 ```bash
-npx wrangler d1 execute casetracker-db --local \
+npx wrangler d1 execute case-tracker-db --local \
   --command "SELECT cache_key, fetched_at, expires_at FROM api_cache"
 ```
 

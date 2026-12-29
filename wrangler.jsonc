@@ -2,7 +2,7 @@
   // Cloudflare Pages project configuration.
   // Local dev:  npm run dev   (wrangler pages dev -> http://127.0.0.1:8788)
   // Deploy:     npm run build, then npm run deploy
-  "name": "casetracker",
+  "name": "case-tracker",
   "compatibility_date": "2026-12-27",
   "pages_build_output_dir": "public",
   "d1_databases": [
@@ -10,8 +10,8 @@
       // Real D1 database (created 2026-12-30) backing the api_cache table
       // (schema in db/schema.sql). Local dev uses the same id via wrangler.
       "binding": "DB",
-      "database_name": "casetracker-db",
-      "database_id": "3dff1de8-df49-45c7-afd8-4ffc05beebe5"
+      "database_name": "case-tracker-db",
+      "database_id": "95b7158b-3530-4bcd-9418-7c446747e52f"
     }
   ]
 }

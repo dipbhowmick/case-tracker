@@ -100,7 +100,7 @@ The backend is cache-first and stores responses in a D1 database. Locally this
 is simulated by wrangler; create the table once:
 
 ```bash
-npx wrangler d1 execute casetracker-db --local --file=db/schema.sql
+npx wrangler d1 execute case-tracker-db --local --file=db/schema.sql
 ```
 
 ### 3. Start the app — choose one option
@@ -265,10 +265,11 @@ commands: **[API.md §5](./API.md#5-caching-d1)**.
 
 ## Publish (deploy to Cloudflare Pages)
 
-> **Status: local development only — nothing has been deployed yet.**
-> Do **not** run `npm run deploy` until deployment has been explicitly confirmed.
+> **Status: live at https://case-tracker-bc1.pages.dev/ (production branch `main`).**
+> To publish changes: `npm run build`, then `npm run deploy`.
 
-When you are ready to publish, follow these steps.
+Follow these steps when re-creating the setup from scratch (the live resources
+below already exist — skip the one-time steps unless rebuilding elsewhere).
 
 ### 1. Prerequisites
 
@@ -283,24 +284,23 @@ npx wrangler login
 ### 2. Create the production D1 database (one-time)
 
 ```bash
-npx wrangler d1 create casetracker-db
+npx wrangler d1 create case-tracker-db
 ```
 
-Copy the `database_id` (a UUID) from the output, then edit `wrangler.jsonc`
-and replace the placeholder `"database_id": "00000000-0000-0000-0000-000000000000"`
-with the real one.
+Copy the `database_id` (a UUID) from the output, then set it as `database_id`
+in `wrangler.jsonc`. (The live database `case-tracker-db` is already wired in.)
 
 ### 3. Apply the schema to the production database (one-time)
 
 ```bash
-npx wrangler d1 execute casetracker-db --remote --file=db/schema.sql
+npx wrangler d1 execute case-tracker-db --remote --file=db/schema.sql
 ```
 
 ### 4. Build with the Google client ID (if sign-in is enabled)
 
 `VITE_GOOGLE_CLIENT_ID` is baked in at build time. Create/keep `.env` with the
 client ID set, make sure your production origin (e.g.
-`https://casetracker.pages.dev` or your custom domain) is listed as an
+`https://case-tracker-bc1.pages.dev` or your custom domain) is listed as an
 **authorized JavaScript origin** on the OAuth client, then:
 
 ```bash
@@ -318,7 +318,7 @@ npm run deploy      # wrangler pages deploy public
 
 wrangler uploads `public/` (the built frontend + service worker) and the
 `functions/` directory (the API routes) as a new Pages deployment and prints the
-live URL (e.g. `https://casetracker.pages.dev`).
+live URL (e.g. `https://case-tracker-bc1.pages.dev`).
 
 ### 6. Verify
 
@@ -332,7 +332,7 @@ live URL (e.g. `https://casetracker.pages.dev`).
 
 Repeat step 4 (build) and step 5 (deploy) — each deploy creates a new
 immutable version; rollback is possible from the Cloudflare dashboard
-(**Workers & Pages → casetracker → Deployments → Rollback**).
+(**Workers & Pages → case-tracker → Deployments → Rollback**).
 
 ---
 
