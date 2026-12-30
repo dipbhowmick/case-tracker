@@ -72,7 +72,6 @@ CaseTracker/
 ├── public/                     # build output (generated — served by wrangler)
 ├── db/schema.sql               # D1 cache table (api_cache)
 ├── index.html  vite.config.ts  tsconfig*.json
-├── .env.example                # VITE_GOOGLE_CLIENT_ID template
 ├── wrangler.jsonc              # Pages config (name, compatibility date, output dir, D1 binding)
 ├── API.md                      # full API documentation (schemas, errors, examples)
 └── package.json
@@ -153,7 +152,9 @@ notice). To enable Google sign-in with Drive sync:
    *Web application* with the **Google Identity Services** integration.
 2. Add your dev/production origins (e.g. `http://localhost:5173`,
    `https://<your-pages-domain>.pages.dev`) as **authorized JavaScript origins**.
-3. Copy `.env.example` → `.env` and set `VITE_GOOGLE_CLIENT_ID` to the client ID.
+3. The client ID is hardcoded in `src/lib/config.ts` (`GOOGLE_CLIENT_ID`) —
+   it is a public identifier, so no env file or secret is needed. Set it to
+   your own client ID (or `""` for a guest-only build).
 4. Restart the dev server (or rebuild) — the login page now shows the Google button.
 
 Notes:
@@ -296,10 +297,11 @@ in `wrangler.jsonc`. (The live database `case-tracker-db` is already wired in.)
 npx wrangler d1 execute case-tracker-db --remote --file=db/schema.sql
 ```
 
-### 4. Build with the Google client ID (if sign-in is enabled)
+### 4. Build
 
-`VITE_GOOGLE_CLIENT_ID` is baked in at build time. Create/keep `.env` with the
-client ID set, make sure your production origin (e.g.
+The Google client ID is hardcoded in `src/lib/config.ts` (`GOOGLE_CLIENT_ID`)
+— it is a public identifier, so there is nothing to configure at build time.
+Make sure your production origin (e.g.
 `https://case-tracker-bc1.pages.dev` or your custom domain) is listed as an
 **authorized JavaScript origin** on the OAuth client, then:
 
@@ -307,8 +309,8 @@ client ID set, make sure your production origin (e.g.
 npm run build
 ```
 
-(Leave `VITE_GOOGLE_CLIENT_ID` empty to publish a guest-only build — no Google
-button is shown.)
+(Set `GOOGLE_CLIENT_ID` to an empty string to publish a guest-only build — no
+Google button is shown.)
 
 ### 5. Deploy
 
@@ -343,4 +345,6 @@ immutable version; rollback is possible from the Cloudflare dashboard
   server-side user database — the Cloudflare backend only caches public
   e-jagriti responses.
 - The sync audit log never leaves the device.
-- `.env` holds the Google client ID and is git-ignored; never commit secrets.
+- The Google client ID is hardcoded in `src/lib/config.ts` — it is a public
+  identifier. Never commit real secrets (the OAuth client secret is not used
+  by this app and must not be added anywhere).

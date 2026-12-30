@@ -1,6 +1,9 @@
-/** Google OAuth Web client ID (see .env.example). Unset → guest-only mode. */
-export const GOOGLE_CLIENT_ID: string | undefined = import.meta.env
-  .VITE_GOOGLE_CLIENT_ID as string | undefined;
+/** Google OAuth Web client ID (Google Identity Services) used for sign-in +
+ *  Drive appdata sync. This is a public identifier — safe to ship in the
+ *  bundle; access is restricted by the authorized JavaScript origins set on
+ *  the OAuth client (see README). Set to "" for a guest-only build. */
+export const GOOGLE_CLIENT_ID =
+  "46351041142-7or33ntvcsi71kagiabrcc6silqe7rqn.apps.googleusercontent.com";
 
 /** OAuth scopes: identity + write access to the app's private Drive folder. */
 export const GOOGLE_SCOPES =

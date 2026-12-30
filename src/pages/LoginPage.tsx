@@ -50,7 +50,8 @@ export default function LoginPage() {
         {!auth.googleAvailable && (
           <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
             Google sign-in is not configured on this deployment (set
-            <code className="mx-1 rounded bg-amber-50 dark:bg-amber-500/10 px-1">VITE_GOOGLE_CLIENT_ID</code>).
+            <code className="mx-1 rounded bg-amber-50 dark:bg-amber-500/10 px-1">GOOGLE_CLIENT_ID</code> in
+            <code className="mx-1 rounded bg-amber-50 dark:bg-amber-500/10 px-1">src/lib/config.ts</code>).
             Guest mode works without it.
           </p>
         )}
